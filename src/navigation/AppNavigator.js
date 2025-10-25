@@ -9,9 +9,12 @@ import DashboardAdmin from '../screens/DashboardAdmin'
 import DashboardUser from '../screens/DashboardUser'
 import QrGenerator from '../screens/QrGenerator'
 import QrScanner from '../screens/QrScanner'
+import BuktiAbsen from '../screens/BuktiAbsen' 
 import DetailAcara from '../screens/DetailAcara'
 import TambahAcara from '../screens/TambahAcara'
-import EventDetail from '../screens/EventDetail' // ✅ tambahan untuk user lihat QR di detail
+import EventDetail from '../screens/EventDetail'
+import ProfileUser from '../screens/ProfileUser'
+import ProfileAdmin from '../screens/ProfileAdmin'
 
 const Stack = createStackNavigator()
 
@@ -37,11 +40,16 @@ export default function AppNavigator() {
         {/* QR */}
         <Stack.Screen name="QrGenerator" component={QrGenerator} />
         <Stack.Screen name="QrScanner" component={QrScanner} />
+        <Stack.Screen name="BuktiAbsen" component={BuktiAbsen} /> 
 
         {/* Acara */}
         <Stack.Screen name="DetailAcara" component={DetailAcara} />
         <Stack.Screen name="TambahAcara" component={TambahAcara} />
-        <Stack.Screen name="EventDetail" component={EventDetail} /> 
+        <Stack.Screen name="EventDetail" component={EventDetail} />
+
+        {/* Profil */}
+        <Stack.Screen name="ProfileUser" component={ProfileUser} />
+        <Stack.Screen name="ProfileAdmin" component={ProfileAdmin} />
       </Stack.Navigator>
     </NavigationContainer>
   )

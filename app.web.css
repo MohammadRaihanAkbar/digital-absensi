@@ -1,0 +1,20 @@
+html,
+body,
+#root,
+#__next {
+  height: 100%;
+  width: 100%;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+  margin: 0;
+  padding: 0;
+  background-color: #0B1120;
+}
+
+div[style*="position: absolute"][style*="bottom: 0px"] {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+}

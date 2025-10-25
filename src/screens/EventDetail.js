@@ -8,7 +8,7 @@ export default function EventDetail({ route, navigation }) {
   const qrValue = `${event.id}|${event.title}`
 
   return (
-    <View style={globalStyles.container}>
+    <View style={globalStyles.centerContainer}>
       <View style={globalStyles.glassBox}>
         <Text style={globalStyles.title}>{event.title}</Text>
         <Text style={globalStyles.subtitle}>Tanggal: {event.date}</Text>

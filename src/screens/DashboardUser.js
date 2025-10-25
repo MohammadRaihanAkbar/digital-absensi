@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react'
-import { View, Animated, Text, ScrollView, TouchableOpacity } from 'react-native'
+import { View, Animated, Text, ScrollView, TouchableOpacity, Image } from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
 import Header from '../components/molecules/Header'
-import QrSection from '../components/molecules/QrSection'
+import BottomNav from '../components/molecules/BottomNav'
 
 export default function DashboardUser({ navigation }) {
   const fadeAnim = new Animated.Value(0)
@@ -22,6 +22,7 @@ export default function DashboardUser({ navigation }) {
       date: '20 Okt 2025',
       lokasi: 'Aula Utama Kampus',
       pemateri: 'Ust. Ahmad Fauzi',
+      image: require('../../assets/Puncak_acara.jpg'),
     },
     {
       id: 2,
@@ -29,6 +30,7 @@ export default function DashboardUser({ navigation }) {
       date: '25 Okt 2025',
       lokasi: 'Gedung Rektorat Lt. 3',
       pemateri: 'Budi Santoso, S.E., M.M.',
+      image: require('../../assets/seminar.jpg'),
     },
     {
       id: 3,
@@ -36,35 +38,51 @@ export default function DashboardUser({ navigation }) {
       date: '28 Okt 2025',
       lokasi: 'Ruang BEM Kampus',
       pemateri: 'Ketua Himpunan',
+      image: require('../../assets/rapat.jpg'),
     },
   ]
 
   return (
-    <Animated.View style={[globalStyles.container, { opacity: fadeAnim }]}>
+    <View style={globalStyles.container}>
       <Header title="Dashboard Pengguna" onLogout={() => navigation.replace('Login')} />
-      <ScrollView contentContainerStyle={globalStyles.scrollArea}>
-        <QrSection
-          onScan={() => navigation.navigate('QrScanner')}
-        />
 
-        <View style={globalStyles.glassBox}>
-          <Text style={globalStyles.title}>Daftar Acara Kampus</Text>
+      <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
+        <ScrollView
+          contentContainerStyle={[globalStyles.scrollArea, { paddingBottom: 120 }]}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Box Acara */}
+          <View style={globalStyles.glassBox}>
+            <Text style={globalStyles.title}>Daftar Acara Kampus</Text>
 
-          {acaraList.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={globalStyles.card}
-              onPress={() => navigation.navigate('EventDetail', { event: item })}
-            >
-              <Text style={globalStyles.cardTitle}>{item.title}</Text>
-              <Text style={globalStyles.cardSubtitle}>
-                {item.date} • {item.lokasi}
-              </Text>
-              <Text style={globalStyles.cardCount}>{item.pemateri}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </ScrollView>
-    </Animated.View>
+            {acaraList.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={globalStyles.card}
+                onPress={() => navigation.navigate('EventDetail', { event: item })}
+              >
+                <Image
+                  source={item.image}
+                  style={{
+                    width: '100%',
+                    height: 160,
+                    borderRadius: 12,
+                    marginBottom: 10,
+                  }}
+                  resizeMode="cover"
+                />
+                <Text style={globalStyles.cardTitle}>{item.title}</Text>
+                <Text style={globalStyles.cardSubtitle}>
+                  {item.date} • {item.lokasi}
+                </Text>
+                <Text style={globalStyles.cardCount}>{item.pemateri}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </ScrollView>
+      </Animated.View>
+
+      <BottomNav route={{ name: 'DashboardUser' }} navigation={navigation} />
+    </View>
   )
 }

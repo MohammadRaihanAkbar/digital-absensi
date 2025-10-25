@@ -1,70 +1,91 @@
-import { StyleSheet, Dimensions } from 'react-native'
-const { width, height } = Dimensions.get('window')
+import { StyleSheet, Dimensions, Platform } from 'react-native';
+const { width, height } = Dimensions.get('window');
 
 export const globalStyles = StyleSheet.create({
+  // === GENERAL CONTAINERS ===
   container: {
     flex: 1,
-    backgroundColor: '#0a1930',
+    backgroundColor: '#0B1120',
+  },
+
+  centerContainer: {
+    flex: 1,
+    backgroundColor: '#0B1120',
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  // Splash & Center Content
+  // === SCROLL AREA ===
+  scrollArea: {
+    paddingVertical: 20,
+    paddingBottom: 120, // ruang buat BottomNav
+    alignItems: 'center', // supaya isi ScrollView di tengah
+  },
+
+  scrollAreaCentered: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+    paddingBottom: 120,
+  },
+
+  // === BOXES & CARD ===
+  glassBox: {
+    width: width * 0.9,
+    padding: 25,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
+
   centerBox: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderRadius: 25,
     padding: 40,
-    width: width * 0.8,
+    width: width * 0.85,
     shadowColor: '#000',
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.4,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
   },
 
-  // Glass effect container (Login, QR)
-  glassBox: {
-    width: width * 0.85,
-    padding: 25,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    backdropFilter: 'blur(10px)',
-  },
-
-  // Logo
+  // === TEXT & IMAGE ===
   logoImage: {
     width: 100,
     height: 100,
-    marginBottom: 20,
     resizeMode: 'contain',
+    marginBottom: 20,
   },
 
-  // Text styles
   title: {
     color: 'white',
-    fontSize: 26,
+    fontSize: 24,
     fontWeight: '700',
+    textAlign: 'center',
     marginBottom: 10,
   },
+
   subtitle: {
-    color: '#B0C4DE',
+    color: '#A9B3C1',
     fontSize: 14,
+    textAlign: 'center',
     marginBottom: 20,
   },
 
-  // Input
+  // === INPUTS & BUTTONS ===
   input: {
     width: '100%',
     padding: 12,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.3)',
     color: 'white',
@@ -72,116 +93,156 @@ export const globalStyles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
 
-  // Button
   button: {
-    backgroundColor: '#1E3A8A',
+    backgroundColor: '#2563EB',
     paddingVertical: 12,
     paddingHorizontal: 30,
-    borderRadius: 10,
-    marginTop: 10,
+    borderRadius: 12,
     width: '100%',
     alignItems: 'center',
-    shadowColor: '#1E40AF',
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
+    marginTop: 10,
   },
+
   buttonText: {
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
   },
 
-  // Header
+  // === HEADER ===
   headerContainer: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 15,
     backgroundColor: 'rgba(255,255,255,0.05)',
     borderBottomWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
+    borderColor: 'rgba(255,255,255,0.15)',
   },
+
   headerTitle: {
     color: 'white',
     fontSize: 20,
     fontWeight: '600',
   },
 
-  // Card
+  // === CARD CONTENT ===
   card: {
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderRadius: 15,
-    padding: 20,
-    alignItems: 'center',
-    marginVertical: 10,
-    width: width * 0.4,
+    padding: 18,
+    marginVertical: 8,
+    width: width * 0.85,
+    alignSelf: 'center', // ini penting biar card di tengah
   },
+
   cardTitle: {
     color: 'white',
     fontSize: 16,
     fontWeight: '600',
+    marginBottom: 5,
   },
+
   cardSubtitle: {
-    color: '#B0C4DE',
+    color: '#A9B3C1',
     fontSize: 13,
   },
+
   cardCount: {
-    color: '#00D4FF',
-    fontSize: 22,
+    color: '#38BDF8',
+    fontSize: 16,
     fontWeight: '700',
+    marginTop: 6,
   },
 
-  // Dashboard layout
-  scrollArea: {
-    alignItems: 'center',
-    paddingVertical: 20,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+  // === EVENT IMAGES ===
+  eventImage: {
+    width: '100%',
+    height: 150,
+    borderTopLeftRadius: 15,
+    borderTopRightRadius: 15,
+    resizeMode: 'cover',
   },
 
-  // QR
+  eventContent: {
+    padding: 15,
+  },
+
+  // === QR SECTION ===
   qrSection: {
-    marginTop: 30,
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%',
+    marginVertical: 20,
   },
+
   qrButton: {
     backgroundColor: '#1E3A8A',
     borderRadius: 15,
     paddingVertical: 15,
     paddingHorizontal: 25,
     alignItems: 'center',
-    justifyContent: 'center',
     width: width * 0.35,
   },
+
   qrButtonText: {
     color: 'white',
     fontSize: 14,
     marginTop: 5,
   },
+
   qrBox: {
     marginTop: 20,
     alignItems: 'center',
-    justifyContent: 'center',
   },
 
-  // Scanner
   scanner: {
-    width: width * 0.85,
+    width: width * 0.9,
     height: height * 0.5,
     borderRadius: 15,
     overflow: 'hidden',
   },
+
   resultText: {
     color: 'white',
-    marginTop: 15,
     fontSize: 16,
     fontWeight: '600',
+    marginTop: 10,
   },
-})
+
+  // === BOTTOM NAV ===
+    bottomNav: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    backgroundColor: '#1E293B',
+    borderTopWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    height: 65,
+    width: '100%',
+    position: 'absolute', // balik ke absolute
+    bottom: 0,
+    left: 0,
+    paddingBottom: Platform.OS === 'ios' ? 20 : 10,
+    zIndex: 100,
+  },
+
+  navItem: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  navText: {
+    color: '#A9B3C1',
+    fontSize: 12,
+    marginTop: 2,
+  },
+
+  navTextActive: {
+    color: '#60A5FA',
+    fontSize: 12,
+    marginTop: 2,
+  },
+});

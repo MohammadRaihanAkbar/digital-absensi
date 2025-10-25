@@ -16,7 +16,7 @@ export default function LoginScreen({ navigation }) {
   }, [fadeAnim])
 
   const handleLogin = () => {
-    if (email === 'admin@absen.com') {
+    if (email === 'a') {
       navigation.replace('DashboardAdmin')
     } else {
       navigation.replace('DashboardUser')
@@ -24,7 +24,7 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <Animated.View style={[globalStyles.container, { opacity: fadeAnim }]}>
+    <Animated.View style={[globalStyles.centerContainer, { opacity: fadeAnim }]}>
       <View style={globalStyles.glassBox}>
         <Image
           source={require('../../assets/logo.png')}

@@ -10,7 +10,7 @@ export default function TambahAcara({ route, navigation }) {
   const [pemateri, setPemateri] = useState(editData?.pemateri || '')
 
   return (
-    <View style={globalStyles.container}>
+    <View style={globalStyles.centerContainer}>
       <View style={globalStyles.glassBox}>
         <Text style={globalStyles.title}>
           {editData ? 'Edit Acara' : 'Tambah Acara Baru'}

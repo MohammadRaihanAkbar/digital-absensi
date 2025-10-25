@@ -1,64 +1,57 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { View, TextInput, Text, Animated, TouchableOpacity } from 'react-native'
-import QRCode from 'react-native-qrcode-svg'
-import { globalStyles } from '../styles/globalStyles'
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { globalStyles } from '../styles/globalStyles';
+import Header from '../components/molecules/Header';
+import QRCode from 'react-native-qrcode-svg';
 
-export default function QrGenerator({ route, navigation }) {
-  const eventParam = route?.params?.event || null
-  const [text, setText] = useState(eventParam ? `${eventParam.id}|${eventParam.title}` : '')
-  const fadeAnim = useRef(new Animated.Value(0)).current
-
-  useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1,
-      duration: 700,
-      useNativeDriver: true,
-    }).start()
-  }, [fadeAnim])
-
-  const handleSave = () => {
-    console.log('QR disimpan:', text)
-    navigation.goBack()
-  }
+export default function QrGenerator({ navigation }) {
+  const [text, setText] = useState('');
 
   return (
-    <Animated.View style={[globalStyles.container, { opacity: fadeAnim }]}>
-      <View style={globalStyles.glassBox}>
-        <Text style={globalStyles.title}>QR Generator</Text>
-        <Text style={globalStyles.subtitle}>
-          Isi teks akan jadi isi QR (misal: id|title)
-        </Text>
+    <View style={globalStyles.container}>
+      <Header title="QR Generator" onLogout={() => navigation.replace('Login')} />
 
-        <TextInput
-          style={globalStyles.input}
-          placeholder="Contoh: 1|Kajian Pekanan Mahasiswa"
-          placeholderTextColor="#bbb"
-          value={text}
-          onChangeText={setText}
-        />
+      <View style={globalStyles.centerContainer}>
+        <View style={globalStyles.glassBox}>
+          <Text style={globalStyles.title}>Buat QR Code</Text>
+          <Text style={globalStyles.subtitle}>
+            Ketik teks di bawah ini untuk melihat QR secara langsung.
+          </Text>
 
-        <View style={globalStyles.qrBox}>
-          {text ? (
-            <QRCode value={text} size={180} />
-          ) : (
-            <Text style={globalStyles.subtitle}>Isi teks untuk melihat QR</Text>
-          )}
+          {/* Input teks */}
+          <TextInput
+            placeholder="Masukkan teks di sini..."
+            placeholderTextColor="rgba(255,255,255,0.4)"
+            style={[globalStyles.input, { marginVertical: 20 }]}
+            value={text}
+            onChangeText={setText}
+          />
+
+          {/* QR Preview */}
+          <View style={{ alignItems: 'center', marginBottom: 30 }}>
+            {text.trim() ? (
+              <QRCode
+                value={text}
+                size={200}
+                color="white"
+                backgroundColor="transparent"
+              />
+            ) : (
+              <Text style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>
+                QR akan muncul di sini...
+              </Text>
+            )}
+          </View>
+
+          {/* Tombol Simpan (sebenarnya goBack) */}
+          <TouchableOpacity
+            style={[globalStyles.button, { backgroundColor: '#2563EB' }]}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={globalStyles.buttonText}>Simpan</Text>
+          </TouchableOpacity>
         </View>
-
-        <TouchableOpacity
-          style={[globalStyles.button, { marginTop: 25 }]}
-          onPress={handleSave}
-        >
-          <Text style={globalStyles.buttonText}>Simpan QR</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[globalStyles.button, { backgroundColor: '#64748B', marginTop: 10 }]}
-          onPress={() => navigation.goBack()}
-        >
-          <Text style={globalStyles.buttonText}>Kembali</Text>
-        </TouchableOpacity>
       </View>
-    </Animated.View>
-  )
+    </View>
+  );
 }

@@ -6,7 +6,7 @@ export default function DetailAcara({ route, navigation }) {
   const { acara } = route.params
 
   return (
-    <View style={globalStyles.container}>
+    <View style={globalStyles.centerContainer}>
       <View style={globalStyles.glassBox}>
         <Text style={globalStyles.title}>{acara.title}</Text>
         <Text style={globalStyles.subtitle}>{acara.date}</Text>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
-import { View, Text, TouchableOpacity, Animated, Platform } from 'react-native'
+import { View, Text, TouchableOpacity, Animated, Platform, StyleSheet } from 'react-native'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { Ionicons } from '@expo/vector-icons'
 import { globalStyles } from '../styles/globalStyles'
@@ -8,12 +8,12 @@ import Header from '../components/molecules/Header'
 export default function QrScanner({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions()
   const [scanned, setScanned] = useState(false)
-  const [data, setData] = useState('')
   const [flash, setFlash] = useState(false)
   const fadeAnim = useRef(new Animated.Value(0)).current
+  const scanLineAnim = useRef(new Animated.Value(0)).current
   const cameraRef = useRef(null)
 
-  // animasi masuk
+  // animasi fade-in
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
@@ -22,28 +22,57 @@ export default function QrScanner({ navigation }) {
     }).start()
   }, [])
 
-  // Kalau dijalankan di web
+  // animasi garis scanner
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(scanLineAnim, {
+          toValue: 1,
+          duration: 2000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scanLineAnim, {
+          toValue: 0,
+          duration: 2000,
+          useNativeDriver: true,
+        }),
+      ])
+    ).start()
+  }, [])
+
+  const scanLineTranslateY = scanLineAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 250],
+  })
+
+  // Jika dijalankan di WEB
   if (Platform.OS === 'web') {
     return (
-      <View style={globalStyles.container}>
+      <View style={globalStyles.centerContainer}>
         <Header title="QR Scanner" onLogout={() => navigation.replace('Login')} />
         <View style={globalStyles.glassBox}>
-          <Text style={globalStyles.title}>QR Scanner tidak tersedia di browser</Text>
-          <Text style={globalStyles.subtitle}>Gunakan aplikasi ini di HP dengan Expo Go</Text>
+          <Text style={globalStyles.title}>QR Scanner Tidak Tersedia di Browser</Text>
+          <Text style={globalStyles.subtitle}>
+            Silakan gunakan aplikasi ini di HP menggunakan Expo Go.
+          </Text>
+
+          <TouchableOpacity
+            style={[globalStyles.button, { flexDirection: 'row', alignItems: 'center', marginTop: 15 }]}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons name="arrow-back" size={20} color="#fff" />
+            <Text style={[globalStyles.buttonText, { marginLeft: 6 }]}>Kembali</Text>
+          </TouchableOpacity>
         </View>
       </View>
     )
   }
 
-  // Menunggu izin
-  if (!permission) {
-    return <Text>Memeriksa izin kamera...</Text>
-  }
+  if (!permission) return <Text>Memeriksa izin kamera...</Text>
 
-  // Jika belum diberikan izin
   if (!permission.granted) {
     return (
-      <View style={globalStyles.container}>
+      <View style={globalStyles.centerContainer}>
         <Header title="QR Scanner" onLogout={() => navigation.replace('Login')} />
         <View style={globalStyles.glassBox}>
           <Text style={globalStyles.title}>Izin kamera belum diberikan</Text>
@@ -55,51 +84,37 @@ export default function QrScanner({ navigation }) {
     )
   }
 
-  // Callback ketika QR ter-scan
   const handleBarCodeScanned = ({ data }) => {
     if (!scanned) {
       setScanned(true)
-      setData(data)
+      navigation.navigate('BuktiAbsen', { data })
     }
   }
 
-  // Nyalain / matiin flash
   const toggleFlash = () => setFlash((prev) => !prev)
 
   return (
-    <Animated.View style={[globalStyles.container, { opacity: fadeAnim }]}>
+    <Animated.View style={[globalStyles.container, { opacity: fadeAnim, paddingBottom: 20 }]}>
       <Header title="QR Scanner" onLogout={() => navigation.replace('Login')} />
 
-      <View style={{ flex: 1, width: '100%', borderRadius: 10, overflow: 'hidden' }}>
+      <View style={styles.cameraWrapper}>
         <CameraView
           ref={cameraRef}
-          style={{ flex: 1 }}
+          style={styles.camera}
           facing="back"
           enableTorch={flash}
-          barcodeScannerSettings={{
-            barcodeTypes: ['qr'],
-          }}
+          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
           onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
         />
+        {!scanned && (
+          <Animated.View
+            style={[styles.scanLine, { transform: [{ translateY: scanLineTranslateY }] }]}
+          />
+        )}
       </View>
 
-      {scanned && (
-        <View style={{ alignItems: 'center', marginTop: 15 }}>
-          <Text style={globalStyles.resultText}>Data: {data}</Text>
-          <TouchableOpacity
-            style={[globalStyles.button, { marginTop: 10 }]}
-            onPress={() => setScanned(false)}
-          >
-            <Text style={globalStyles.buttonText}>Scan Lagi</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      <View style={{ flexDirection: 'row', justifyContent: 'space-around', marginVertical: 20 }}>
-        <TouchableOpacity
-          style={[globalStyles.button, { flexDirection: 'row', alignItems: 'center' }]}
-          onPress={toggleFlash}
-        >
+      <View style={styles.buttonRow}>
+        <TouchableOpacity style={[globalStyles.button, styles.actionButton]} onPress={toggleFlash}>
           <Ionicons name={flash ? 'flash' : 'flash-off'} size={20} color="#fff" />
           <Text style={[globalStyles.buttonText, { marginLeft: 5 }]}>
             {flash ? 'Matikan Flash' : 'Nyalakan Flash'}
@@ -107,7 +122,7 @@ export default function QrScanner({ navigation }) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[globalStyles.button, { flexDirection: 'row', alignItems: 'center' }]}
+          style={[globalStyles.button, styles.actionButton]}
           onPress={() => navigation.goBack()}
         >
           <Ionicons name="arrow-back" size={20} color="#fff" />
@@ -117,3 +132,38 @@ export default function QrScanner({ navigation }) {
     </Animated.View>
   )
 }
+
+const styles = StyleSheet.create({
+  cameraWrapper: {
+    width: '90%',
+    aspectRatio: 1,
+    alignSelf: 'center',
+    marginTop: 20,
+    borderRadius: 15,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  camera: { flex: 1 },
+  scanLine: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 3,
+    backgroundColor: '#38BDF8',
+    opacity: 0.8,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 25,
+    width: '90%',
+    alignSelf: 'center',
+  },
+  actionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '45%',
+  },
+})

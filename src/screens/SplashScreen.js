@@ -20,7 +20,7 @@ export default function SplashScreen({ navigation }) {
   }, [])
 
   return (
-    <Animated.View style={[globalStyles.container, { opacity: fadeAnim }]}>
+    <Animated.View style={[globalStyles.centerContainer, { opacity: fadeAnim }]}>
       <View style={globalStyles.centerBox}>
         <Image
           source={require('../../assets/logo.png')}
