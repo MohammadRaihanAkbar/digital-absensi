@@ -245,4 +245,45 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+
+  // === PROFILE ===
+  profileImage: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 3,
+    borderColor: '#2563EB',
+    marginBottom: 15,
+  },
+
+  profileInfoBox: {
+    width: '100%',
+    marginTop: 20,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 12,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+
+  infoLabel: {
+    color: '#A9B3C1',
+    fontSize: 13,
+  },
+
+  infoValue: {
+    color: 'white',
+    fontSize: 15,
+    marginBottom: 8,
+  },
+
+  buttonSecondary: {
+    backgroundColor: 'gray',
+    marginTop: 10,
+  },
+
+
+
+
+
 });

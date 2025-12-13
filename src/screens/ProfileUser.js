@@ -1,18 +1,52 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, Text, Image, ScrollView, TouchableOpacity } from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
 import BottomNav from '../components/molecules/BottomNav'
+import { supabase } from '../lib/supabase'
 
 export default function ProfileUser({ navigation }) {
-  const user = {
-    nama: 'Raihan Akbar',
-    email: 'user@absen.com',
-    jurusan: 'Informatika',
-    semester: '5',
-    nohp: '0812-3456-7890',
-    status: 'Mahasiswa Aktif',
-    foto: require('../../assets/profile_user.jpg'),
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        setLoading(true)
+
+        const { data: userData, error: userErr } = await supabase.auth.getUser()
+        if (userErr) throw userErr
+
+        const user = userData?.user
+        if (!user) {
+          navigation.replace('Login')
+          return
+        }
+
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('full_name, nim, role, jurusan, semester, nohp')
+          .eq('id', user.id)
+          .single()
+
+        if (error) throw error
+        setProfile(data)
+      } catch (e) {
+        alert(e?.message || 'Gagal memuat profil')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProfile()
+  }, [navigation])
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut()
+    navigation.replace('Login')
   }
+
+  const statusText = profile?.role === 'admin' ? 'Admin' : 'Mahasiswa Aktif'
+  const displayEmail = profile?.nim ? `${profile.nim}@kampus.com` : '-'
 
   return (
     <View style={globalStyles.centerContainer}>
@@ -20,60 +54,44 @@ export default function ProfileUser({ navigation }) {
         contentContainerStyle={[globalStyles.scrollArea, { paddingBottom: 100 }]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Glass Box Utama */}
         <View style={globalStyles.glassBox}>
-          {/* Foto Profil */}
           <Image
-            source={user.foto}
-            style={{
-              width: 120,
-              height: 120,
-              borderRadius: 60,
-              borderWidth: 3,
-              borderColor: '#2563EB',
-              marginBottom: 15,
-            }}
+            source={require('../../assets/profile_user.jpg')}
+            style={globalStyles.profileImage}
           />
 
-          {/* Nama dan Status */}
-          <Text style={globalStyles.title}>{user.nama}</Text>
-          <Text style={globalStyles.subtitle}>{user.status}</Text>
+          <Text style={globalStyles.title}>
+            {loading ? 'Memuat...' : (profile?.full_name || '-')}
+          </Text>
+          <Text style={globalStyles.subtitle}>{statusText}</Text>
 
-          {/* Informasi Detail */}
-          <View
-            style={{
-              width: '100%',
-              marginTop: 20,
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              borderRadius: 12,
-              padding: 15,
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.1)',
-            }}
-          >
-            <Text style={{ color: '#A9B3C1', fontSize: 13 }}>Email</Text>
-            <Text style={{ color: 'white', fontSize: 15, marginBottom: 8 }}>{user.email}</Text>
+          <View style={globalStyles.profileInfoBox}>
+            <Text style={globalStyles.infoLabel}>NIM</Text>
+            <Text style={globalStyles.infoValue}>{profile?.nim || '-'}</Text>
 
-            <Text style={{ color: '#A9B3C1', fontSize: 13 }}>Jurusan</Text>
-            <Text style={{ color: 'white', fontSize: 15, marginBottom: 8 }}>{user.jurusan}</Text>
+            <Text style={globalStyles.infoLabel}>Email</Text>
+            <Text style={globalStyles.infoValue}>{displayEmail}</Text>
 
-            <Text style={{ color: '#A9B3C1', fontSize: 13 }}>Semester</Text>
-            <Text style={{ color: 'white', fontSize: 15, marginBottom: 8 }}>{user.semester}</Text>
+            <Text style={globalStyles.infoLabel}>Jurusan</Text>
+            <Text style={globalStyles.infoValue}>{profile?.jurusan || '-'}</Text>
 
-            <Text style={{ color: '#A9B3C1', fontSize: 13 }}>No. HP</Text>
-            <Text style={{ color: 'white', fontSize: 15 }}>{user.nohp}</Text>
+            <Text style={globalStyles.infoLabel}>Semester</Text>
+            <Text style={globalStyles.infoValue}>
+              {profile?.semester != null ? String(profile.semester) : '-'}
+            </Text>
+
+            <Text style={globalStyles.infoLabel}>No. HP</Text>
+            <Text style={[globalStyles.infoValue, { marginBottom: 0 }]}>
+              {profile?.nohp || '-'}
+            </Text>
           </View>
 
-          {/* Tombol Aksi */}
-          <TouchableOpacity
-            style={[globalStyles.button, { marginTop: 25 }]}
-            onPress={() => navigation.replace('Login')}
-          >
+          <TouchableOpacity style={[globalStyles.button, { marginTop: 25 }]} onPress={handleLogout}>
             <Text style={globalStyles.buttonText}>Keluar Akun</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[globalStyles.button, { backgroundColor: 'gray', marginTop: 10 }]}
+            style={[globalStyles.button, globalStyles.buttonSecondary]}
             onPress={() => navigation.replace('DashboardUser')}
           >
             <Text style={globalStyles.buttonText}>Kembali</Text>
@@ -81,7 +99,6 @@ export default function ProfileUser({ navigation }) {
         </View>
       </ScrollView>
 
-      {/* Bottom Navigation */}
       <BottomNav />
     </View>
   )

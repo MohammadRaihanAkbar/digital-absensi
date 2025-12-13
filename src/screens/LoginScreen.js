@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { View, Text, TextInput, TouchableOpacity, Animated, Image } from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
+import { supabase } from '../lib/supabase'
 
 export default function LoginScreen({ navigation }) {
-  const [email, setEmail] = useState('')
+  const [nim, setNim] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
   const fadeAnim = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
@@ -15,11 +17,41 @@ export default function LoginScreen({ navigation }) {
     }).start()
   }, [fadeAnim])
 
-  const handleLogin = () => {
-    if (email === 'a') {
-      navigation.replace('DashboardAdmin')
-    } else {
-      navigation.replace('DashboardUser')
+  const handleLogin = async () => {
+    if (!nim.trim() || !password) {
+      alert('NIM dan password wajib diisi')
+      return
+    }
+
+    setLoading(true)
+    try {
+      // Karena kamu bikin user di Auth sebagai: NIM@kampus.com
+      const email = `${nim.trim()}@kampus.com`
+
+      const { data: authData, error: authError } =
+        await supabase.auth.signInWithPassword({ email, password })
+
+      if (authError) throw authError
+      if (!authData?.user?.id) throw new Error('Login gagal: user tidak ditemukan')
+
+      const userId = authData.user.id
+
+      // Ambil role dari tabel profiles
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role, full_name, nim')
+        .eq('id', userId)
+        .single()
+
+      if (profileError) throw profileError
+      if (!profile?.role) throw new Error('Role tidak ditemukan di profiles')
+
+      if (profile.role === 'admin') navigation.replace('DashboardAdmin')
+      else navigation.replace('DashboardUser')
+    } catch (err) {
+      alert(err?.message || 'Login gagal')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -34,11 +66,14 @@ export default function LoginScreen({ navigation }) {
 
         <TextInput
           style={globalStyles.input}
-          placeholder="Email"
+          placeholder="NIM"
           placeholderTextColor="#ccc"
-          value={email}
-          onChangeText={setEmail}
+          value={nim}
+          onChangeText={setNim}
+          autoCapitalize="none"
+          keyboardType="number-pad"
         />
+
         <TextInput
           style={globalStyles.input}
           placeholder="Password"
@@ -48,8 +83,14 @@ export default function LoginScreen({ navigation }) {
           onChangeText={setPassword}
         />
 
-        <TouchableOpacity style={globalStyles.button} onPress={handleLogin}>
-          <Text style={globalStyles.buttonText}>Masuk</Text>
+        <TouchableOpacity
+          style={[globalStyles.button, loading && { opacity: 0.7 }]}
+          onPress={handleLogin}
+          disabled={loading}
+        >
+          <Text style={globalStyles.buttonText}>
+            {loading ? 'Masuk...' : 'Masuk'}
+          </Text>
         </TouchableOpacity>
       </View>
     </Animated.View>
