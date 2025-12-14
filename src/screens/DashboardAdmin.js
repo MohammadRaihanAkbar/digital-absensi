@@ -1,72 +1,124 @@
-import React from 'react'
-import { View, Text, ScrollView, TouchableOpacity, Image, SafeAreaView } from 'react-native'
+import React, { useCallback, useState } from 'react'
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  SafeAreaView,
+  ActivityIndicator
+} from 'react-native'
+import { useFocusEffect } from '@react-navigation/native'
 import { globalStyles } from '../styles/globalStyles'
 import Header from '../components/molecules/Header'
 import BottomNav from '../components/molecules/BottomNav'
+import { supabase } from '../lib/supabase'
 
 export default function DashboardAdmin({ navigation }) {
-  const acaraList = [
-    {
-      id: 1,
-      title: 'Kajian Akbar Mahasiswa',
-      date: '20 Okt 2025',
-      lokasi: 'Aula Utama Kampus',
-      pemateri: 'Ust. Ahmad Fauzi',
-      image: require('../../assets/Puncak_acara.jpg'),
-    },
-    {
-      id: 2,
-      title: 'Seminar Kewirausahaan Kampus',
-      date: '25 Okt 2025',
-      lokasi: 'Gedung Rektorat Lt. 3',
-      pemateri: 'Budi Santoso, S.E., M.M.',
-      image: require('../../assets/seminar.jpg'),
-    },
-    {
-      id: 3,
-      title: 'Rapat Program Kerja Himpunan',
-      date: '28 Okt 2025',
-      lokasi: 'Ruang BEM Kampus',
-      pemateri: 'Ketua Himpunan',
-      image: require('../../assets/rapat.jpg'),
-    },
-  ]
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  const formatDate = (iso) => {
+    if (!iso) return '-'
+    try { return new Date(iso).toLocaleDateString() } catch { return iso }
+  }
+
+  const fetchEvents = async () => {
+    setLoading(true)
+
+    const { data, error } = await supabase
+      .from('events')
+      .select(`
+        event_id,
+        nama_event,
+        tanggal_mulai,
+        lokasi,
+        image_url:gambar_event,
+        deskripsi,
+        penyelenggara
+      `)
+      .order('tanggal_mulai', { ascending: true })
+
+    if (error) {
+      console.log('FETCH EVENT ERROR:', error)
+      setEvents([])
+    } else {
+      const mapped = (data || []).map(e => ({
+        id: e.event_id,
+        title: e.nama_event,
+        start_time: e.tanggal_mulai,
+        location: e.lokasi,
+        image_url: e.image_url,
+        deskripsi: e.deskripsi,
+        penyelenggara: e.penyelenggara,
+      }))
+      setEvents(mapped)
+    }
+
+    setLoading(false)
+  }
+
+  useFocusEffect(useCallback(() => { fetchEvents() }, []))
 
   return (
     <SafeAreaView style={globalStyles.container}>
-      {/* Header tetap di atas */}
-      <Header title="Dashboard Admin" onLogout={() => navigation.replace('Login')} />
+      <Header title="Dashboard Admin" />
 
-      {/* Konten scrollable */}
-      <View style={{ flex: 1 }}>
+      <View style={globalStyles.flex1}>
         <ScrollView
-          contentContainerStyle={[globalStyles.scrollArea, { paddingBottom: 100 }]}
+          contentContainerStyle={[
+            globalStyles.scrollArea,
+            globalStyles.scrollPadBottom100
+          ]}
           showsVerticalScrollIndicator={false}
         >
-
           <View style={globalStyles.glassBox}>
             <Text style={globalStyles.title}>Daftar Acara Kampus</Text>
 
-            {acaraList.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={[globalStyles.card, { padding: 0, overflow: 'hidden' }]}
-                activeOpacity={0.9}
-                onPress={() => navigation.navigate('DetailAcara', { acara: item })}
-              >
-                <Image source={item.image} style={globalStyles.eventImage} />
-                <View style={globalStyles.eventContent}>
-                  <Text style={globalStyles.cardTitle}>{item.title}</Text>
-                  <Text style={globalStyles.cardSubtitle}>
-                    {item.date} • {item.lokasi}
-                  </Text>
-                  <Text style={globalStyles.cardCount}>{item.pemateri}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
+            {loading ? (
+              <View style={globalStyles.mt20}>
+                <ActivityIndicator />
+                <Text style={[globalStyles.subtitle, globalStyles.centerText, globalStyles.mt10]}>
+                  Memuat acara...
+                </Text>
+              </View>
+            ) : events.length === 0 ? (
+              <View style={globalStyles.mt20}>
+                <Text style={[globalStyles.subtitle, globalStyles.centerText]}>
+                  Belum ada acara.
+                </Text>
+              </View>
+            ) : (
+              events.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[globalStyles.card, globalStyles.cardNoPadding]}
+                  activeOpacity={0.9}
+                  onPress={() => navigation.navigate('DetailAcara', { acara: item })}
+                >
+                  {/* ===== BANNER FINAL ===== */}
+                  <Image
+                    source={
+                      item.image_url
+                        ? { uri: item.image_url }
+                        : require('../../assets/seminar.jpg')
+                    }
+                    style={globalStyles.eventImage}
+                    resizeMode="cover"
+                  />
+
+                  <View style={globalStyles.eventContent}>
+                    <Text style={globalStyles.cardTitle}>{item.title}</Text>
+                    <Text style={globalStyles.cardSubtitle}>
+                      {formatDate(item.start_time)} • {item.location || '-'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
 
             <TouchableOpacity
-              style={[globalStyles.button, { marginTop: 20 }]}
+              style={[globalStyles.button, globalStyles.mt20]}
               onPress={() => navigation.navigate('TambahAcara')}
             >
               <Text style={globalStyles.buttonText}>+ Tambah Acara</Text>
@@ -75,8 +127,7 @@ export default function DashboardAdmin({ navigation }) {
         </ScrollView>
       </View>
 
-      {/* Bottom Nav dipisah agar tidak ikut scroll */}
-      <BottomNav />
+      <BottomNav navigation={navigation} />
     </SafeAreaView>
   )
 }

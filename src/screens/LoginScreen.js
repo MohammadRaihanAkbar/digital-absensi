@@ -1,7 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { View, Text, TextInput, TouchableOpacity, Animated, Image } from 'react-native'
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Animated,
+  Image,
+  Alert,
+} from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
 import { supabase } from '../lib/supabase'
+import { session } from '../lib/session'
 
 export default function LoginScreen({ navigation }) {
   const [nim, setNim] = useState('')
@@ -12,44 +21,48 @@ export default function LoginScreen({ navigation }) {
   useEffect(() => {
     Animated.timing(fadeAnim, {
       toValue: 1,
-      duration: 1000,
+      duration: 600,
       useNativeDriver: true,
     }).start()
-  }, [fadeAnim])
+  }, [])
 
   const handleLogin = async () => {
-    if (!nim.trim() || !password) {
-      alert('NIM dan password wajib diisi')
+    if (!nim || !password) {
+      Alert.alert('Error', 'NIM dan password wajib diisi')
       return
     }
 
     setLoading(true)
+
     try {
-      // Karena kamu bikin user di Auth sebagai: NIM@kampus.com
-      const email = `${nim.trim()}@kampus.com`
-
-      const { data: authData, error: authError } =
-        await supabase.auth.signInWithPassword({ email, password })
-
-      if (authError) throw authError
-      if (!authData?.user?.id) throw new Error('Login gagal: user tidak ditemukan')
-
-      const userId = authData.user.id
-
-      // Ambil role dari tabel profiles
-      const { data: profile, error: profileError } = await supabase
+      // 🔑 LOGIN MANUAL LANGSUNG KE PROFILES
+      const { data: user, error } = await supabase
         .from('profiles')
-        .select('role, full_name, nim')
-        .eq('id', userId)
+        .select('nim, role, password')
+        .eq('nim', nim)
         .single()
 
-      if (profileError) throw profileError
-      if (!profile?.role) throw new Error('Role tidak ditemukan di profiles')
+      if (error || !user) {
+        throw new Error('NIM tidak ditemukan')
+      }
 
-      if (profile.role === 'admin') navigation.replace('DashboardAdmin')
-      else navigation.replace('DashboardUser')
+      if (user.password !== password) {
+        throw new Error('Password salah')
+      }
+
+      // ✅ SIMPAN SESSION GLOBAL (INI KUNCI)
+      session.nim = user.nim
+      session.role = user.role
+
+      // ✅ PINDAH SESUAI ROLE
+      navigation.replace(
+        user.role === 'admin'
+          ? 'DashboardAdmin'
+          : 'DashboardUser'
+      )
+
     } catch (err) {
-      alert(err?.message || 'Login gagal')
+      Alert.alert('Login gagal', err.message)
     } finally {
       setLoading(false)
     }
@@ -62,20 +75,20 @@ export default function LoginScreen({ navigation }) {
           source={require('../../assets/logo.png')}
           style={globalStyles.logoImage}
         />
+
         <Text style={globalStyles.title}>Digital Absensi</Text>
 
         <TextInput
-          style={globalStyles.input}
+          style={[globalStyles.input, { color: '#fff' }]}
           placeholder="NIM"
           placeholderTextColor="#ccc"
+          keyboardType="number-pad"
           value={nim}
           onChangeText={setNim}
-          autoCapitalize="none"
-          keyboardType="number-pad"
         />
 
         <TextInput
-          style={globalStyles.input}
+          style={[globalStyles.input, { color: '#fff' }]}
           placeholder="Password"
           placeholderTextColor="#ccc"
           secureTextEntry

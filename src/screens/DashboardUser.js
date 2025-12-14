@@ -1,11 +1,63 @@
-import React, { useEffect } from 'react'
-import { View, Animated, Text, ScrollView, TouchableOpacity, Image } from 'react-native'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  View,
+  Animated,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+} from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
 import Header from '../components/molecules/Header'
 import BottomNav from '../components/molecules/BottomNav'
+import { supabase } from '../lib/supabase'
 
 export default function DashboardUser({ navigation }) {
-  const fadeAnim = new Animated.Value(0)
+  const fadeAnim = useRef(new Animated.Value(0)).current
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  const formatDate = (iso) => {
+    if (!iso) return '-'
+    try {
+      return new Date(iso).toLocaleDateString()
+    } catch {
+      return iso
+    }
+  }
+
+  const fetchEvents = async () => {
+    setLoading(true)
+
+    const { data, error } = await supabase
+      .from('events')
+      .select(`
+        event_id,
+        nama_event,
+        tanggal_mulai,
+        lokasi,
+        image_url:gambar_event
+      `)
+      .order('tanggal_mulai', { ascending: true })
+
+    if (error) {
+      console.log('FETCH EVENT USER ERROR:', error)
+      setEvents([])
+    } else {
+      // 🔥 MAPPING BIAR UI SAMA DENGAN ADMIN
+      const mapped = (data || []).map((e) => ({
+        id: e.event_id,
+        title: e.nama_event,
+        start_time: e.tanggal_mulai,
+        location: e.lokasi,
+        image_url: e.image_url,
+      }))
+      setEvents(mapped)
+    }
+
+    setLoading(false)
+  }
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -13,71 +65,84 @@ export default function DashboardUser({ navigation }) {
       duration: 800,
       useNativeDriver: true,
     }).start()
-  }, [])
 
-  const acaraList = [
-    {
-      id: 1,
-      title: 'Kajian Akbar Mahasiswa',
-      date: '20 Okt 2025',
-      lokasi: 'Aula Utama Kampus',
-      pemateri: 'Ust. Ahmad Fauzi',
-      image: require('../../assets/Puncak_acara.jpg'),
-    },
-    {
-      id: 2,
-      title: 'Seminar Kewirausahaan Kampus',
-      date: '25 Okt 2025',
-      lokasi: 'Gedung Rektorat Lt. 3',
-      pemateri: 'Budi Santoso, S.E., M.M.',
-      image: require('../../assets/seminar.jpg'),
-    },
-    {
-      id: 3,
-      title: 'Rapat Program Kerja Himpunan',
-      date: '28 Okt 2025',
-      lokasi: 'Ruang BEM Kampus',
-      pemateri: 'Ketua Himpunan',
-      image: require('../../assets/rapat.jpg'),
-    },
-  ]
+    fetchEvents()
+  }, [])
 
   return (
     <View style={globalStyles.container}>
-      <Header title="Dashboard Pengguna" onLogout={() => navigation.replace('Login')} />
+      <Header
+        title="Dashboard Pengguna"
+        onLogout={() => navigation.replace('Login')}
+      />
 
-      <Animated.View style={{ flex: 1, opacity: fadeAnim }}>
+      <Animated.View style={[globalStyles.flex1, { opacity: fadeAnim }]}>
         <ScrollView
-          contentContainerStyle={[globalStyles.scrollArea, { paddingBottom: 120 }]}
+          contentContainerStyle={[
+            globalStyles.scrollArea,
+            globalStyles.scrollPadBottom120,
+          ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* Box Acara */}
           <View style={globalStyles.glassBox}>
             <Text style={globalStyles.title}>Daftar Acara Kampus</Text>
 
-            {acaraList.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                style={globalStyles.card}
-                onPress={() => navigation.navigate('EventDetail', { event: item })}
-              >
-                <Image
-                  source={item.image}
-                  style={{
-                    width: '100%',
-                    height: 160,
-                    borderRadius: 12,
-                    marginBottom: 10,
-                  }}
-                  resizeMode="cover"
-                />
-                <Text style={globalStyles.cardTitle}>{item.title}</Text>
-                <Text style={globalStyles.cardSubtitle}>
-                  {item.date} • {item.lokasi}
+            {loading ? (
+              <View style={globalStyles.mt20}>
+                <ActivityIndicator />
+                <Text
+                  style={[
+                    globalStyles.subtitle,
+                    globalStyles.centerText,
+                    globalStyles.mt10,
+                  ]}
+                >
+                  Memuat acara...
                 </Text>
-                <Text style={globalStyles.cardCount}>{item.pemateri}</Text>
-              </TouchableOpacity>
-            ))}
+              </View>
+            ) : events.length === 0 ? (
+              <View style={globalStyles.mt20}>
+                <Text
+                  style={[
+                    globalStyles.subtitle,
+                    globalStyles.centerText,
+                  ]}
+                >
+                  Belum ada acara.
+                </Text>
+              </View>
+            ) : (
+              events.map((item) => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[globalStyles.card, globalStyles.cardNoPadding]}
+                  activeOpacity={0.9}
+                  onPress={() =>
+                    navigation.navigate('EventDetail', { event: item })
+                  }
+                >
+                  <Image
+                    source={
+                      item.image_url
+                        ? { uri: item.image_url }
+                        : require('../../assets/seminar.jpg')
+                    }
+                    style={globalStyles.eventImage}
+                    resizeMode="cover"
+                  />
+
+                  <View style={globalStyles.eventContent}>
+                    <Text style={globalStyles.cardTitle}>
+                      {item.title}
+                    </Text>
+                    <Text style={globalStyles.cardSubtitle}>
+                      {formatDate(item.start_time)} •{' '}
+                      {item.location || '-'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))
+            )}
           </View>
         </ScrollView>
       </Animated.View>

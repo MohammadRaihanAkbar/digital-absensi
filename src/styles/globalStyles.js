@@ -282,6 +282,93 @@ export const globalStyles = StyleSheet.create({
     marginTop: 10,
   },
 
+  // === EVENT FORM ===
+  imagePickerButton: {
+    marginTop: 10,
+  },
+
+  eventImagePreview: {
+    width: '100%',
+    height: 180,
+    borderRadius: 12,
+    marginTop: 12,
+  },
+
+  buttonSecondary: {
+    backgroundColor: '#64748B',
+    marginTop: 10,
+  },
+// === HELPERS ===
+flex1: { flex: 1 },
+scrollPadBottom100: { paddingBottom: 100 },
+scrollPadBottom120: { paddingBottom: 120 },
+centerText: { textAlign: 'center' },
+mt10: { marginTop: 10 },
+mt15: { marginTop: 15 },
+mt20: { marginTop: 20 },
+mt25: { marginTop: 25 },
+cardNoPadding: { padding: 0, overflow: 'hidden' },
+
+// === BUTTON VARIANTS ===
+buttonSecondary: { backgroundColor: '#64748B', marginTop: 10 },
+buttonDanger: { backgroundColor: '#DC2626', marginTop: 10 },
+
+// === IMAGE PREVIEW ===
+eventImagePreview: {
+  width: '100%',
+  height: 180,
+  borderRadius: 12,
+  marginTop: 12,
+},
+eventDetailImage: {
+  width: '100%',
+  height: 200,
+  borderRadius: 14,
+  marginBottom: 12,
+},
+
+// === DETAIL TEXT ===
+detailLabel: { color: '#A9B3C1', fontSize: 13, marginTop: 8 },
+detailValue: { color: 'white', fontSize: 15 },
+
+eventImage: {
+  width: '100%',
+  height: 160,
+  backgroundColor: '#2a2f3a', // biar ga abu-abu
+  borderTopLeftRadius: 16,
+  borderTopRightRadius: 16,
+},
+profileImage: {
+  width: 120,
+  height: 120,
+  borderRadius: 60,
+  borderWidth: 3,
+  borderColor: '#2563EB',
+  marginBottom: 15,
+},
+
+profileCard: {
+  width: '100%',
+  marginTop: 20,
+  backgroundColor: 'rgba(255,255,255,0.05)',
+  borderRadius: 12,
+  padding: 15,
+  borderWidth: 1,
+  borderColor: 'rgba(255,255,255,0.1)',
+},
+
+profileLabel: {
+  color: '#A9B3C1',
+  fontSize: 13,
+},
+
+profileValue: {
+  color: 'white',
+  fontSize: 15,
+  marginBottom: 8,
+},
+
+
 
 
 

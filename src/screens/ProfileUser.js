@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, Image, ScrollView, TouchableOpacity } from 'react-native'
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native'
 import { globalStyles } from '../styles/globalStyles'
 import BottomNav from '../components/molecules/BottomNav'
 import { supabase } from '../lib/supabase'
@@ -13,40 +20,55 @@ export default function ProfileUser({ navigation }) {
       try {
         setLoading(true)
 
-        const { data: userData, error: userErr } = await supabase.auth.getUser()
-        if (userErr) throw userErr
-
-        const user = userData?.user
-        if (!user) {
-          navigation.replace('Login')
-          return
-        }
-
+        /**
+         * ❗ PENTING
+         * Jangan pakai eq(), jangan pakai role, jangan pakai nim
+         * RLS SUDAH menyaring user yang login
+         */
         const { data, error } = await supabase
           .from('profiles')
-          .select('full_name, nim, role, jurusan, semester, nohp')
-          .eq('id', user.id)
-          .single()
+          .select('nama, nim, jurusan, semester, no_hp')
+          .limit(1)
 
-        if (error) throw error
-        setProfile(data)
+        if (error || !data || data.length === 0) {
+          throw new Error('PROFILE_NOT_FOUND')
+        }
+
+        setProfile(data[0])
       } catch (e) {
-        alert(e?.message || 'Gagal memuat profil')
+        console.log('PROFILE ERROR:', e.message)
+        setProfile(null)
       } finally {
         setLoading(false)
       }
     }
 
     fetchProfile()
-  }, [navigation])
+  }, [])
 
   const handleLogout = async () => {
-    await supabase.auth.signOut()
+    await supabase.rpc('set_current_user', {
+      p_nim: '',
+      p_role: '',
+    })
     navigation.replace('Login')
   }
 
-  const statusText = profile?.role === 'admin' ? 'Admin' : 'Mahasiswa Aktif'
-  const displayEmail = profile?.nim ? `${profile.nim}@kampus.com` : '-'
+  if (loading) {
+    return (
+      <View style={globalStyles.centerContainer}>
+        <ActivityIndicator />
+      </View>
+    )
+  }
+
+  if (!profile) {
+    return (
+      <View style={globalStyles.centerContainer}>
+        <Text style={globalStyles.subtitle}>Profil tidak ditemukan</Text>
+      </View>
+    )
+  }
 
   return (
     <View style={globalStyles.centerContainer}>
@@ -55,38 +77,36 @@ export default function ProfileUser({ navigation }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={globalStyles.glassBox}>
+          {/* FOTO */}
           <Image
             source={require('../../assets/profile_user.jpg')}
             style={globalStyles.profileImage}
           />
 
-          <Text style={globalStyles.title}>
-            {loading ? 'Memuat...' : (profile?.full_name || '-')}
-          </Text>
-          <Text style={globalStyles.subtitle}>{statusText}</Text>
+          {/* NAMA */}
+          <Text style={globalStyles.title}>{profile.nama}</Text>
+          <Text style={globalStyles.subtitle}>Mahasiswa</Text>
 
+          {/* INFO */}
           <View style={globalStyles.profileInfoBox}>
             <Text style={globalStyles.infoLabel}>NIM</Text>
-            <Text style={globalStyles.infoValue}>{profile?.nim || '-'}</Text>
-
-            <Text style={globalStyles.infoLabel}>Email</Text>
-            <Text style={globalStyles.infoValue}>{displayEmail}</Text>
+            <Text style={globalStyles.infoValue}>{profile.nim}</Text>
 
             <Text style={globalStyles.infoLabel}>Jurusan</Text>
-            <Text style={globalStyles.infoValue}>{profile?.jurusan || '-'}</Text>
+            <Text style={globalStyles.infoValue}>{profile.jurusan}</Text>
 
             <Text style={globalStyles.infoLabel}>Semester</Text>
-            <Text style={globalStyles.infoValue}>
-              {profile?.semester != null ? String(profile.semester) : '-'}
-            </Text>
+            <Text style={globalStyles.infoValue}>{profile.semester}</Text>
 
             <Text style={globalStyles.infoLabel}>No. HP</Text>
-            <Text style={[globalStyles.infoValue, { marginBottom: 0 }]}>
-              {profile?.nohp || '-'}
-            </Text>
+            <Text style={globalStyles.infoValue}>{profile.no_hp}</Text>
           </View>
 
-          <TouchableOpacity style={[globalStyles.button, { marginTop: 25 }]} onPress={handleLogout}>
+          {/* BUTTON */}
+          <TouchableOpacity
+            style={[globalStyles.button, { marginTop: 25 }]}
+            onPress={handleLogout}
+          >
             <Text style={globalStyles.buttonText}>Keluar Akun</Text>
           </TouchableOpacity>
 

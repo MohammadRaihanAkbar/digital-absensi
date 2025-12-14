@@ -1,57 +1,74 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity } from 'react-native';
-import { globalStyles } from '../styles/globalStyles';
-import Header from '../components/molecules/Header';
-import QRCode from 'react-native-qrcode-svg';
+import React, { useEffect, useState } from 'react'
+import { View, Text, TouchableOpacity, Alert } from 'react-native'
+import { globalStyles } from '../styles/globalStyles'
+import { supabase } from '../lib/supabase'
+import QRCode from 'react-native-qrcode-svg'
 
-export default function QrGenerator({ navigation }) {
-  const [text, setText] = useState('');
+export default function QrGenerator({ route, navigation }) {
+  const event = route.params?.event
+  const [token, setToken] = useState(null)
+  const [expiredAt, setExpiredAt] = useState(null)
+
+  useEffect(() => {
+    if (!event) {
+      Alert.alert('Error', 'Event tidak ditemukan')
+      navigation.goBack()
+      return
+    }
+    generateQr()
+  }, [])
+
+  const generateQr = async () => {
+    try {
+      const qrToken = `${event.id}-${Date.now()}`
+
+      const { data, error } = await supabase
+        .from('qr_sessions')
+        .insert({
+          event_id: event.id,
+          token: qrToken,
+        })
+        .select('token, expired_at')
+        .single()
+
+      if (error) throw error
+
+      setToken(data.token)
+      setExpiredAt(data.expired_at)
+    } catch (e) {
+      Alert.alert('Gagal', e.message)
+    }
+  }
 
   return (
-    <View style={globalStyles.container}>
-      <Header title="QR Generator" onLogout={() => navigation.replace('Login')} />
+    <View style={globalStyles.centerContainer}>
+      <View style={globalStyles.glassBox}>
+        <Text style={globalStyles.title}>QR Absensi</Text>
+        <Text style={globalStyles.subtitle}>{event.title}</Text>
 
-      <View style={globalStyles.centerContainer}>
-        <View style={globalStyles.glassBox}>
-          <Text style={globalStyles.title}>Buat QR Code</Text>
-          <Text style={globalStyles.subtitle}>
-            Ketik teks di bawah ini untuk melihat QR secara langsung.
+        {token && <QRCode value={token} size={220} />}
+
+        {expiredAt && (
+          <Text style={globalStyles.detailValue}>
+            Berlaku sampai:{'\n'}
+            {new Date(expiredAt).toLocaleString()}
           </Text>
+        )}
 
-          {/* Input teks */}
-          <TextInput
-            placeholder="Masukkan teks di sini..."
-            placeholderTextColor="rgba(255,255,255,0.4)"
-            style={[globalStyles.input, { marginVertical: 20 }]}
-            value={text}
-            onChangeText={setText}
-          />
+        <TouchableOpacity
+          style={[globalStyles.button, globalStyles.mt20]}
+          onPress={generateQr}
+        >
+          <Text style={globalStyles.buttonText}>Generate Ulang</Text>
+        </TouchableOpacity>
 
-          {/* QR Preview */}
-          <View style={{ alignItems: 'center', marginBottom: 30 }}>
-            {text.trim() ? (
-              <QRCode
-                value={text}
-                size={200}
-                color="white"
-                backgroundColor="transparent"
-              />
-            ) : (
-              <Text style={{ color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' }}>
-                QR akan muncul di sini...
-              </Text>
-            )}
-          </View>
-
-          {/* Tombol Simpan (sebenarnya goBack) */}
-          <TouchableOpacity
-            style={[globalStyles.button, { backgroundColor: '#2563EB' }]}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={globalStyles.buttonText}>Simpan</Text>
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={[globalStyles.button, globalStyles.buttonSecondary]}
+          onPress={() => navigation.goBack()}
+        >
+          <Text style={globalStyles.buttonText}>Kembali</Text>
+        </TouchableOpacity>
       </View>
     </View>
-  );
+  )
 }
