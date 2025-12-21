@@ -87,7 +87,7 @@ export default function QrScanner({ navigation }) {
   const handleBarCodeScanned = ({ data }) => {
     if (!scanned) {
       setScanned(true)
-      navigation.navigate('BuktiAbsen', { data })
+      navigation.navigate('BuktiAbsen', { token: data })
     }
   }
 

@@ -5,16 +5,19 @@ import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/
 // Screens
 import SplashScreen from '../screens/SplashScreen'
 import LoginScreen from '../screens/LoginScreen'
-import DashboardAdmin from '../screens/DashboardAdmin'
-import DashboardUser from '../screens/DashboardUser'
-import QrGenerator from '../screens/QrGenerator'
+import DashboardAdmin from '../screens/admin/DashboardAdmin'
+import DashboardUser from '../screens/mahasiswa/DashboardUser'
+import QrGenerator from '../screens/admin/QrGenerator'
 import QrScanner from '../screens/QrScanner'
-import BuktiAbsen from '../screens/BuktiAbsen' 
-import DetailAcara from '../screens/DetailAcara'
-import TambahAcara from '../screens/TambahAcara'
-import EventDetail from '../screens/EventDetail'
-import ProfileUser from '../screens/ProfileUser'
-import ProfileAdmin from '../screens/ProfileAdmin'
+import BuktiAbsen from '../screens/BuktiAbsen'
+import DetailAcara from '../screens/admin/DetailAcara'
+import TambahAcara from '../screens/admin/TambahAcara'
+import EventDetail from '../screens/mahasiswa/EventDetail'
+import ProfileUser from '../screens/mahasiswa/ProfileUser'
+import ProfileAdmin from '../screens/admin/ProfileAdmin'
+import ManageStudents from '../screens/admin/ManageStudents'
+import FormStudent from '../screens/admin/FormStudent'
+import EditAttendance from '../screens/admin/EditAttendance'
 
 const Stack = createStackNavigator()
 
@@ -40,7 +43,7 @@ export default function AppNavigator() {
         {/* QR */}
         <Stack.Screen name="QrGenerator" component={QrGenerator} />
         <Stack.Screen name="QrScanner" component={QrScanner} />
-        <Stack.Screen name="BuktiAbsen" component={BuktiAbsen} /> 
+        <Stack.Screen name="BuktiAbsen" component={BuktiAbsen} />
 
         {/* Acara */}
         <Stack.Screen name="DetailAcara" component={DetailAcara} />
@@ -50,6 +53,11 @@ export default function AppNavigator() {
         {/* Profil */}
         <Stack.Screen name="ProfileUser" component={ProfileUser} />
         <Stack.Screen name="ProfileAdmin" component={ProfileAdmin} />
+
+        {/* Kelola Mahasiswa */}
+        <Stack.Screen name="ManageStudents" component={ManageStudents} />
+        <Stack.Screen name="FormStudent" component={FormStudent} />
+        <Stack.Screen name="EditAttendance" component={EditAttendance} />
       </Stack.Navigator>
     </NavigationContainer>
   )

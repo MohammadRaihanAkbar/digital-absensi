@@ -1,0 +1,5 @@
+Verifying access to tables...
+[profiles] ✅ Accessible (Count: 3)
+[events] ✅ Accessible (Count: 3)
+[qr_sessions] ✅ Accessible (Count: 24)
+[attendances] ✅ Accessible (Count: 2)
